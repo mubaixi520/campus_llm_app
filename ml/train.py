@@ -96,14 +96,27 @@ def _grid(spec):
 def run_cluster(d):
     R = D.build_matrix(d["inter"], len(d["users"]), len(d["items"]))
     X = R / (np.linalg.norm(R, axis=1, keepdims=True) + 1e-9)
-    res = cluster.choose_k(X, ks=(2, 3, 4, 5, 6, 8))
+    ks = (2, 3, 4, 5, 6, 8)
+    res = cluster.choose_k(X, ks=ks)
     best = max(res, key=lambda r: r[1])
-    _dump("cluster", {"grid": [{"k": k, "silhouette": round(s, 4), "inertia": round(i, 1)}
-                               for k, s, i in res],
-                      "best_k": best[0], "best_silhouette": round(best[1], 4)})
-    _md("cluster", ["# K-Means 用户分群", "", "| k | silhouette | inertia |", "|---|---|---|"] +
+
+    _dump("cluster", {
+        "grid": [{"k": k, "silhouette": round(s, 4), "inertia": round(i, 1)}
+                 for k, s, i in res],
+        "best_k": best[0],
+        "best_silhouette": round(best[1], 4),
+    })
+    _md("cluster", ["# K-Means 用户分群", "",
+                    "| k | silhouette | inertia |", "|---|---|---|"] +
                    [f"| {k} | {round(s, 4)} | {round(i, 1)} |" for k, s, i in res] +
                    ["", f"最优 k = {best[0]} (silhouette={round(best[1], 4)})"])
+
+    kmeans_histories = {}
+    for k in ks:
+        _, _, _, hist = cluster.kmeans(X, k, seed=42, return_history=True)
+        kmeans_histories[str(k)] = hist
+
+    _dump("kmeans_convergence", {"seed": 42, "histories": kmeans_histories})
 
 
 def _leave_out(R, ratio=0.2, seed=42):
