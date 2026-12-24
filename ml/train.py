@@ -49,17 +49,27 @@ def run_supervised(d):
     tr, te = D.train_test_split(list(range(len(y))), 0.25, seed=7)
     Xtr, Xte, ytr, yte = X[tr], X[te], y[tr], y[te]
     rows = []
-    for name, kw_grid in [("logreg", {"lr": [0.2, 0.5], "l2": [0.001, 0.01, 0.1]}),
-                          ("knn", {"k": [3, 5, 9]}),
-                          ("nb", {}),
-                          ("tree", {"max_depth": [3, 6, 10]})]:
+    convergence = {}
+
+    for name, kw_grid in [
+        ("logreg", {"lr": [0.001, 0.005, 0.01, 0.05, 0.1, 0.2, 0.5],
+                    "l2": [0.001, 0.01, 0.1]}),
+        ("knn", {"k": [3, 5, 9]}),
+        ("nb", {}),
+        ("tree", {"max_depth": [3, 6, 10]}),
+    ]:
         keys = list(kw_grid)
         for combo in _grid(kw_grid):
             kw = dict(zip(keys, combo))
             t0 = time.time()
             m = SV.MODELS[name](**kw).fit(Xtr, ytr)
+
+            if name == "logreg":
+                convergence[f"lr={kw['lr']},l2={kw['l2']}"] = m.loss_history_
+
             mt = metrics(yte, m.predict(Xte))
             rows.append({"model": name, **kw, **mt, "sec": round(time.time() - t0, 2)})
+
     rows.sort(key=lambda r: -r["macro_f1"])
     _dump("supervised", {"labels": labels, "n_train": len(tr), "n_test": len(te),
                          "results": rows})
@@ -69,6 +79,8 @@ def run_supervised(d):
                        "|---|---|---|---|---|"] +
                       [f"| {r['model']} | {({k: v for k, v in r.items() if k not in ('model','accuracy','macro_f1','sec')})} "
                        f"| {r['accuracy']} | {r['macro_f1']} | {r['sec']} |" for r in rows])
+
+    _dump("logreg_convergence", {"split_seed": 7, "histories": convergence})
     return rows
 
 
