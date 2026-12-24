@@ -62,7 +62,8 @@ def publish(body: dict):
         raise HTTPException(400, "text too short")
     res = ENGINE["llm"].moderate(text)
     ENGINE["audit"].append({"text": text, **res})
-    return {"audit": res, "published": res["label"] == "normal"}
+    published = res["label"] == "normal" and not res.get("degraded", False)
+    return {"audit": res, "published": published}
 
 
 @app.get("/api/recommend")
