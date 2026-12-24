@@ -1,0 +1,29 @@
+{
+  "label": "before",
+  "users": 20,
+  "cold_request": {
+    "n": 100,
+    "p50_ms": 0.48,
+    "p95_ms": 0.57
+  },
+  "batch_10_users": {
+    "mode": "sequential",
+    "rounds": 5,
+    "p95_ms": 5.285
+  },
+  "warm_cache_hit": {
+    "n": 20,
+    "p50_ms": 0.027,
+    "p95_ms": 0.038
+  },
+  "score_matrix": {
+    "n": 30,
+    "p50_ms": 0.234,
+    "p95_ms": 0.278
+  },
+  "explain_10_items": {
+    "n": 30,
+    "p50_ms": 0.009,
+    "p95_ms": 0.009
+  }
+}
