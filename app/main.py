@@ -74,18 +74,57 @@ def recommend(user_id: str, k: int = 10):
     ck = f"{user_id}:{k}"
     if ck in ENGINE["cache"]:
         return JSONResponse(ENGINE["cache"][ck])
+
     i = int(user_id[1:]) - 1
+    seen = np.where(R[i] > 0)[0]
     S = ENGINE["rec"].score(R)
-    # 过滤掉该用户已经交互过的内容, 只保留未读候选
-    cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] == 0][:k]
+
+    if len(seen) == 0:
+        scores = R.sum(axis=0).astype(float)
+    else:
+        scores = S[i]
+
+    cand = [j for j in np.argsort(scores)[::-1] if R[i, j] == 0][:k]
     items = {it["item_id"]: it for it in DATA["items"]}
     out = []
+
     for j in cand:
         it = items[f"i{j + 1:04d}"]
-        reason = f"与你关注方向相近的《{it['category']}》内容"
-        out.append({"item_id": it["item_id"], "title": it["title"],
-                    "category": it["category"], "score": round(float(S[i, j]), 4),
-                    "reason": ENGINE["llm"].explain(user_id, it["title"], reason)})
+
+        if len(seen) == 0:
+            pop = int(R[:, j].sum())
+            basis = f"热门内容：已有 {pop} 次互动"
+            proof = [str(pop)]
+        else:
+            same_cat = [
+                m for m in seen
+                if items[f"i{m + 1:04d}"]["category"] == it["category"]
+            ]
+            if same_cat:
+                basis = f"《{it['category']}》方向：你已浏览 {len(same_cat)} 条同分类内容"
+                proof = [it["category"], str(len(same_cat))]
+            else:
+                sims = ENGINE["rec"].S_[j, seen]
+                pos = int(np.argmax(sims))
+                source = items[f"i{seen[pos] + 1:04d}"]
+                sim = float(sims[pos])
+                basis = f"你浏览过的《{source['title']}》与该内容相似（相似度 {sim:.2f}）"
+                proof = [source["title"]]
+
+        explained = ENGINE["llm"].explain(user_id, it["title"], basis)
+        if all(p in explained for p in proof):
+            reason = explained
+        else:
+            reason = basis
+
+        out.append({
+            "item_id": it["item_id"],
+            "title": it["title"],
+            "category": it["category"],
+            "score": round(float(scores[j]), 4),
+            "reason": reason,
+        })
+
     ENGINE["cache"][ck] = out
     return JSONResponse(out)
 
