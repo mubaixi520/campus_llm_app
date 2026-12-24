@@ -2,22 +2,42 @@
 import numpy as np
 
 
-def kmeans(X, k, seed=42, iters=100):
-    """标准 K-Means: 随机选点初始化 + 最近质心分配 + 质心更新。"""
+def kmeans(X, k, seed=42, iters=100, return_history=False):
+    """标准 K-Means: 随机选点初始化 + 最近质心分配 + 质心更新。
+
+    return_history=True 时额外返回每轮的 inertia，用于绘制收敛曲线。
+    """
     rng = np.random.default_rng(seed)
     X = np.asarray(X, dtype=np.float64)
-    C = X[rng.choice(len(X), k, replace=False)].copy()
-    labels = np.zeros(len(X), dtype=int)
+    n = len(X)
+    C = X[rng.choice(n, k, replace=False)].copy()
+    labels = np.zeros(n, dtype=int)
+    history = []
+
     for _ in range(iters):
         d = ((X[:, None, :] - C[None, :, :]) ** 2).sum(axis=2)
         new = d.argmin(axis=1)
-        if np.array_equal(new, labels):
-            break
-        labels = new
+
+        new_C = C.copy()
         for j in range(k):
-            if (labels == j).any():
-                C[j] = X[labels == j].mean(axis=0)
-    inertia = ((X - C[labels]) ** 2).sum()
+            mask = new == j
+            if mask.any():
+                new_C[j] = X[mask].mean(axis=0)
+
+        inertia = float(((X - new_C[new]) ** 2).sum())
+        history.append(inertia)
+
+        if np.array_equal(new, labels):
+            labels = new
+            C = new_C
+            break
+
+        labels = new
+        C = new_C
+
+    inertia = float(((X - C[labels]) ** 2).sum())
+    if return_history:
+        return labels, C, inertia, history
     return labels, C, inertia
 
 
