@@ -139,6 +139,25 @@ def recommend(user_id: str, k: int = 10):
     ENGINE["cache"][ck] = out
     return JSONResponse(out)
 
+@app.get("/api/recommend_batch")
+def recommend_batch(user_ids: str, k: int = 10):
+    """一次请求返回多个用户的推荐，复用进程内的分数缓存。"""
+    ids = [x.strip() for x in user_ids.split(",") if x.strip()]
+    if not ids:
+        raise HTTPException(400, "no user ids")
+    if len(ids) > 50:
+        raise HTTPException(400, "too many users")
+
+    valid = {u["user_id"] for u in DATA["users"]}
+    for uid in ids:
+        if uid not in valid:
+            raise HTTPException(404, f"user not found: {uid}")
+
+    results = {}
+    for uid in ids:
+        results[uid] = json.loads(recommend(uid, k).body)
+    return results
+
 
 @app.get("/api/audit")
 def audit(limit: int = 20):
