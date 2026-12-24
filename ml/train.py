@@ -49,17 +49,27 @@ def run_supervised(d):
     tr, te = D.train_test_split(list(range(len(y))), 0.25, seed=7)
     Xtr, Xte, ytr, yte = X[tr], X[te], y[tr], y[te]
     rows = []
-    for name, kw_grid in [("logreg", {"lr": [0.2, 0.5], "l2": [0.001, 0.01, 0.1]}),
-                          ("knn", {"k": [3, 5, 9]}),
-                          ("nb", {}),
-                          ("tree", {"max_depth": [3, 6, 10]})]:
+    convergence = {}
+
+    for name, kw_grid in [
+        ("logreg", {"lr": [0.001, 0.005, 0.01, 0.05, 0.1, 0.2, 0.5],
+                    "l2": [0.001, 0.01, 0.1]}),
+        ("knn", {"k": [3, 5, 9]}),
+        ("nb", {}),
+        ("tree", {"max_depth": [3, 6, 10]}),
+    ]:
         keys = list(kw_grid)
         for combo in _grid(kw_grid):
             kw = dict(zip(keys, combo))
             t0 = time.time()
             m = SV.MODELS[name](**kw).fit(Xtr, ytr)
+
+            if name == "logreg":
+                convergence[f"lr={kw['lr']},l2={kw['l2']}"] = m.loss_history_
+
             mt = metrics(yte, m.predict(Xte))
             rows.append({"model": name, **kw, **mt, "sec": round(time.time() - t0, 2)})
+
     rows.sort(key=lambda r: -r["macro_f1"])
     _dump("supervised", {"labels": labels, "n_train": len(tr), "n_test": len(te),
                          "results": rows})
@@ -69,6 +79,8 @@ def run_supervised(d):
                        "|---|---|---|---|---|"] +
                       [f"| {r['model']} | {({k: v for k, v in r.items() if k not in ('model','accuracy','macro_f1','sec')})} "
                        f"| {r['accuracy']} | {r['macro_f1']} | {r['sec']} |" for r in rows])
+
+    _dump("logreg_convergence", {"split_seed": 7, "histories": convergence})
     return rows
 
 
@@ -84,14 +96,27 @@ def _grid(spec):
 def run_cluster(d):
     R = D.build_matrix(d["inter"], len(d["users"]), len(d["items"]))
     X = R / (np.linalg.norm(R, axis=1, keepdims=True) + 1e-9)
-    res = cluster.choose_k(X, ks=(2, 3, 4, 5, 6, 8))
+    ks = (2, 3, 4, 5, 6, 8)
+    res = cluster.choose_k(X, ks=ks)
     best = max(res, key=lambda r: r[1])
-    _dump("cluster", {"grid": [{"k": k, "silhouette": round(s, 4), "inertia": round(i, 1)}
-                               for k, s, i in res],
-                      "best_k": best[0], "best_silhouette": round(best[1], 4)})
-    _md("cluster", ["# K-Means 用户分群", "", "| k | silhouette | inertia |", "|---|---|---|"] +
+
+    _dump("cluster", {
+        "grid": [{"k": k, "silhouette": round(s, 4), "inertia": round(i, 1)}
+                 for k, s, i in res],
+        "best_k": best[0],
+        "best_silhouette": round(best[1], 4),
+    })
+    _md("cluster", ["# K-Means 用户分群", "",
+                    "| k | silhouette | inertia |", "|---|---|---|"] +
                    [f"| {k} | {round(s, 4)} | {round(i, 1)} |" for k, s, i in res] +
                    ["", f"最优 k = {best[0]} (silhouette={round(best[1], 4)})"])
+
+    kmeans_histories = {}
+    for k in ks:
+        _, _, _, hist = cluster.kmeans(X, k, seed=42, return_history=True)
+        kmeans_histories[str(k)] = hist
+
+    _dump("kmeans_convergence", {"seed": 42, "histories": kmeans_histories})
 
 
 def _leave_out(R, ratio=0.2, seed=42):
