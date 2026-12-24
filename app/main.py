@@ -30,7 +30,13 @@ for a, b, w in D.social_edges(DATA["social"], N_U):
 
 app = FastAPI(title="Campus Rec & Moderation")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
-ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
+ENGINE = {
+    "rec": None,
+    "llm": llm_client.LLMClient(),
+    "cache": {},
+    "score_matrix": None,
+    "audit": [],
+}
 
 
 @app.on_event("startup")
@@ -38,6 +44,12 @@ def _warm():
     t0 = time.time()
     ENGINE["rec"] = RC.ItemKNN(topk=30).fit(R)
     ENGINE["warm_sec"] = round(time.time() - t0, 2)
+    ENGINE["score_matrix"] = ENGINE["rec"].score(R)
+
+def _get_scores():
+    if ENGINE["score_matrix"] is None:
+        ENGINE["score_matrix"] = ENGINE["rec"].score(R)
+    return ENGINE["score_matrix"]
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -77,12 +89,11 @@ def recommend(user_id: str, k: int = 10):
 
     i = int(user_id[1:]) - 1
     seen = np.where(R[i] > 0)[0]
-    S = ENGINE["rec"].score(R)
 
     if len(seen) == 0:
         scores = R.sum(axis=0).astype(float)
     else:
-        scores = S[i]
+        scores = _get_scores()[i]
 
     cand = [j for j in np.argsort(scores)[::-1] if R[i, j] == 0][:k]
     items = {it["item_id"]: it for it in DATA["items"]}
