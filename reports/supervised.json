@@ -30,7 +30,7 @@
       "l2": 0.1,
       "accuracy": 0.9111,
       "macro_f1": 0.8999,
-      "sec": 0.13
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -38,7 +38,7 @@
       "l2": 0.001,
       "accuracy": 0.9111,
       "macro_f1": 0.8999,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -46,7 +46,7 @@
       "l2": 0.01,
       "accuracy": 0.9111,
       "macro_f1": 0.8999,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -54,7 +54,7 @@
       "l2": 0.1,
       "accuracy": 0.9111,
       "macro_f1": 0.8999,
-      "sec": 0.11
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -62,7 +62,7 @@
       "l2": 0.001,
       "accuracy": 0.9111,
       "macro_f1": 0.8999,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -70,7 +70,7 @@
       "l2": 0.01,
       "accuracy": 0.9111,
       "macro_f1": 0.8999,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -78,7 +78,7 @@
       "l2": 0.1,
       "accuracy": 0.9111,
       "macro_f1": 0.8999,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "nb",
@@ -120,14 +120,14 @@
       "l2": 0.01,
       "accuracy": 0.8978,
       "macro_f1": 0.8793,
-      "sec": 0.12
+      "sec": 0.1
     },
     {
       "model": "knn",
       "k": 3,
       "accuracy": 0.8933,
       "macro_f1": 0.8767,
-      "sec": 0.01
+      "sec": 0.02
     },
     {
       "model": "logreg",
@@ -135,7 +135,7 @@
       "l2": 0.01,
       "accuracy": 0.8844,
       "macro_f1": 0.8765,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -143,7 +143,7 @@
       "l2": 0.1,
       "accuracy": 0.88,
       "macro_f1": 0.8677,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -151,7 +151,7 @@
       "l2": 0.1,
       "accuracy": 0.8267,
       "macro_f1": 0.8319,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -159,7 +159,7 @@
       "l2": 0.01,
       "accuracy": 0.8311,
       "macro_f1": 0.8235,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -167,7 +167,7 @@
       "l2": 0.001,
       "accuracy": 0.8622,
       "macro_f1": 0.8197,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -175,7 +175,7 @@
       "l2": 0.001,
       "accuracy": 0.8311,
       "macro_f1": 0.7813,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -183,7 +183,7 @@
       "l2": 0.1,
       "accuracy": 0.8,
       "macro_f1": 0.7793,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -191,7 +191,7 @@
       "l2": 0.001,
       "accuracy": 0.7822,
       "macro_f1": 0.7594,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -199,7 +199,7 @@
       "l2": 0.01,
       "accuracy": 0.8133,
       "macro_f1": 0.7563,
-      "sec": 0.11
+      "sec": 0.09
     },
     {
       "model": "logreg",
@@ -207,7 +207,7 @@
       "l2": 0.001,
       "accuracy": 0.7733,
       "macro_f1": 0.7395,
-      "sec": 0.12
+      "sec": 0.09
     },
     {
       "model": "tree",
@@ -222,7 +222,7 @@
       "l2": 0.1,
       "accuracy": 0.7511,
       "macro_f1": 0.6862,
-      "sec": 0.11
+      "sec": 0.09
     }
   ]
 }
